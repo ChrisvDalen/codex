@@ -143,11 +143,7 @@ pub fn try_parse_single_word_only_command(tree: &Tree, src: &str) -> Option<Vec<
                 let stripped = raw_string
                     .strip_prefix('\'')
                     .and_then(|s| s.strip_suffix('\''));
-                if let Some(stripped) = stripped {
-                    words.push(stripped.to_owned());
-                } else {
-                    return None;
-                }
+                words.push(stripped?.to_owned());
             }
             // Anything else means the command is *not* plain words.
             _ => return None,

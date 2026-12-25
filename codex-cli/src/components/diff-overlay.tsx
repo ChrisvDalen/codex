@@ -13,7 +13,7 @@ export default function DiffOverlay({
 }: {
   diffText: string;
   onExit: () => void;
-}): JSX.Element {
+}): React.JSX.Element {
   const lines = diffText.length > 0 ? diffText.split("\n") : ["(no changes)"];
 
   const [cursor, setCursor] = useState(0);
@@ -52,7 +52,7 @@ export default function DiffOverlay({
   const visible = lines.slice(firstVisible, firstVisible + maxVisible);
 
   // Very small helper to colorize diff lines in a basic way.
-  function renderLine(line: string, idx: number): JSX.Element {
+  function renderLine(line: string, idx: number): React.JSX.Element {
     let color: "green" | "red" | "cyan" | undefined = undefined;
     if (line.startsWith("+")) {
       color = "green";

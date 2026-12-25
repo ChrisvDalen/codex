@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
+import type { Mock } from "vitest";
 
 // The model‑utils module reads OPENAI_API_KEY at import time. We therefore
 // need to tweak the env var *before* importing the module in each test and
@@ -7,7 +8,7 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 const ORIGINAL_ENV_KEY = process.env["OPENAI_API_KEY"];
 
 // Holders so individual tests can adjust behaviour of the OpenAI mock.
-const openAiState: { listSpy?: ReturnType<typeof vi.fn> } = {};
+const openAiState: { listSpy?: Mock<(...args: Array<any>) => any> } = {};
 
 vi.mock("openai", () => {
   class FakeOpenAI {
@@ -40,9 +41,8 @@ describe("model-utils – offline resilience", () => {
 
     // Re‑import after env change so the module picks up the new state.
     vi.resetModules();
-    const { isModelSupportedForResponses } = await import(
-      "../src/utils/model-utils.js"
-    );
+    const { isModelSupportedForResponses } =
+      await import("../src/utils/model-utils.js");
 
     const supported = await isModelSupportedForResponses(
       "openai",
@@ -62,9 +62,8 @@ describe("model-utils – offline resilience", () => {
     });
 
     vi.resetModules();
-    const { isModelSupportedForResponses } = await import(
-      "../src/utils/model-utils.js"
-    );
+    const { isModelSupportedForResponses } =
+      await import("../src/utils/model-utils.js");
 
     // Should resolve true despite the network failure.
     const supported = await isModelSupportedForResponses(

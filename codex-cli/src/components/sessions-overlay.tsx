@@ -77,7 +77,7 @@ export default function SessionsOverlay({
   onView,
   onResume,
   onExit,
-}: Props): JSX.Element {
+}: Props): React.JSX.Element {
   const [items, setItems] = useState<Array<TypeaheadItem>>([]);
   const [mode, setMode] = useState<"view" | "resume">("view");
 

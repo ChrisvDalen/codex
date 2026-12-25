@@ -1,10 +1,11 @@
 import { describe, it, expect, vi } from "vitest";
+import type { Mock } from "vitest";
 
 // ---------------------------------------------------------------------------
 // Mock helpers
 // ---------------------------------------------------------------------------
 
-const openAiState: { createSpy?: ReturnType<typeof vi.fn> } = {};
+const openAiState: { createSpy?: Mock<(...args: Array<any>) => any> } = {};
 
 vi.mock("openai", () => {
   class FakeOpenAI {

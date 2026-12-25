@@ -194,26 +194,26 @@ impl SandboxPolicy {
             use SandboxPermission::*;
             match perm {
                 DiskWritePlatformUserTempFolder => {
-                    if cfg!(target_os = "macos") {
-                        if let Some(tempdir) = std::env::var_os("TMPDIR") {
-                            // Likely something that starts with /var/folders/...
-                            let tmpdir_path = PathBuf::from(&tempdir);
-                            if tmpdir_path.is_absolute() {
-                                writable_roots.push(tmpdir_path.clone());
-                                match tmpdir_path.canonicalize() {
-                                    Ok(canonicalized) => {
-                                        // Likely something that starts with /private/var/folders/...
-                                        if canonicalized != tmpdir_path {
-                                            writable_roots.push(canonicalized);
-                                        }
-                                    }
-                                    Err(e) => {
-                                        tracing::error!("Failed to canonicalize TMPDIR: {e}");
+                    if cfg!(target_os = "macos")
+                        && let Some(tempdir) = std::env::var_os("TMPDIR")
+                    {
+                        // Likely something that starts with /var/folders/...
+                        let tmpdir_path = PathBuf::from(&tempdir);
+                        if tmpdir_path.is_absolute() {
+                            writable_roots.push(tmpdir_path.clone());
+                            match tmpdir_path.canonicalize() {
+                                Ok(canonicalized) => {
+                                    // Likely something that starts with /private/var/folders/...
+                                    if canonicalized != tmpdir_path {
+                                        writable_roots.push(canonicalized);
                                     }
                                 }
-                            } else {
-                                tracing::error!("TMPDIR is not an absolute path: {tempdir:?}");
+                                Err(e) => {
+                                    tracing::error!("Failed to canonicalize TMPDIR: {e}");
+                                }
                             }
+                        } else {
+                            tracing::error!("TMPDIR is not an absolute path: {tempdir:?}");
                         }
                     }
 

@@ -177,7 +177,10 @@ function generateId(prefix: string = "msg"): string {
 }
 
 // Function to convert ResponseInputItem to ChatCompletionMessageParam
-type ResponseInputItem = ResponseCreateInput["input"][number];
+type ResponseInputItem = Exclude<
+  NonNullable<ResponseCreateInput["input"]>,
+  string
+>[number];
 
 function convertInputItemToMessage(
   item: string | ResponseInputItem,
@@ -206,8 +209,8 @@ function convertInputItemToMessage(
   } else if (responseItem.type === "function_call_output") {
     return {
       role: "tool",
-      tool_call_id: responseItem.call_id,
-      content: responseItem.output,
+      tool_call_id: responseItem.call_id as string,
+      content: responseItem.output as string,
     };
   }
   throw new Error(`Unsupported input item type: ${responseItem.type}`);
@@ -232,7 +235,7 @@ function getFullMessages(
   // Handle both string and ResponseInputItem in input.input
   const newInputMessages = Array.isArray(input.input)
     ? input.input.map(convertInputItemToMessage)
-    : [convertInputItemToMessage(input.input)];
+    : [convertInputItemToMessage(input.input ?? "")];
 
   const messages = [...baseHistory, ...newInputMessages];
   if (
@@ -256,7 +259,7 @@ function convertTools(
       function: {
         name: tool.name,
         description: tool.description || undefined,
-        parameters: tool.parameters,
+        parameters: tool.parameters ?? undefined,
       },
     }));
 }
@@ -271,7 +274,7 @@ const createCompletion = (openai: OpenAI, input: ResponseCreateInput) => {
     : undefined;
 
   const chatInput: OpenAI.Chat.Completions.ChatCompletionCreateParams = {
-    model: input.model,
+    model: input.model as string,
     messages: fullMessages,
     tools: chatTools,
     web_search_options: webSearchOptions,
@@ -403,7 +406,7 @@ async function nonStreamResponses(
       user: input.user ?? undefined,
       metadata: input.metadata ?? {},
       output_text: "",
-    } as ResponseOutput;
+    } as unknown as ResponseOutput;
 
     // Add required_action property for tool calls
     if (hasFunctionCalls && assistantMessage.tool_calls) {
@@ -416,14 +419,16 @@ async function nonStreamResponses(
       (responseOutput as ResponseWithAction).required_action = {
         type: "submit_tool_outputs",
         submit_tool_outputs: {
-          tool_calls: assistantMessage.tool_calls.map((toolCall) => ({
-            id: toolCall.id,
-            type: toolCall.type,
-            function: {
-              name: toolCall.function.name,
-              arguments: toolCall.function.arguments,
-            },
-          })),
+          tool_calls: assistantMessage.tool_calls
+            .filter((toolCall) => toolCall.type === "function")
+            .map((toolCall) => ({
+              id: toolCall.id,
+              type: toolCall.type,
+              function: {
+                name: toolCall.function.name,
+                arguments: toolCall.function.arguments,
+              },
+            })),
         },
       };
     }
@@ -658,11 +663,11 @@ async function* streamResponses(
       tools: input.tools ?? [],
       top_p: input.top_p,
       truncation: input.truncation ?? "disabled",
-      usage: usage as ResponseOutput["usage"],
+      usage: usage as unknown as ResponseOutput["usage"],
       user: input.user ?? undefined,
       metadata: input.metadata ?? {},
       output_text: "",
-    } as ResponseOutput;
+    } as unknown as ResponseOutput;
 
     // Store history
     const assistantMessage: OpenAI.Chat.Completions.ChatCompletionMessageParam =

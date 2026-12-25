@@ -31,7 +31,6 @@ export function computeSizeMap(
     // Ascend from pAbs up to root, adding size along the way.
     let current = pAbs;
 
-    // eslint-disable-next-line no-constant-condition
     while (true) {
       totalSizeMap[current] = (totalSizeMap[current] ?? 0) + length;
       if (current === rootAbs) {

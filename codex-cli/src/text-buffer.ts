@@ -1,14 +1,7 @@
 /* eslint‑disable no-bitwise */
 
 export type Direction =
-  | "left"
-  | "right"
-  | "up"
-  | "down"
-  | "wordLeft"
-  | "wordRight"
-  | "home"
-  | "end";
+  "left" | "right" | "up" | "down" | "wordLeft" | "wordRight" | "home" | "end";
 
 // Simple helper for word‑wise ops.
 function isWordChar(ch: string | undefined): boolean {

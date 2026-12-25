@@ -237,15 +237,14 @@ where
                 Poll::Ready(Some(Err(e))) => return Poll::Ready(Some(Err(e))),
                 Poll::Ready(Some(Ok(ResponseEvent::OutputItemDone(item)))) => {
                     // Accumulate *assistant* text but do not emit yet.
-                    if let crate::models::ResponseItem::Message { role, content } = &item {
-                        if role == "assistant" {
-                            if let Some(text) = content.iter().find_map(|c| match c {
-                                crate::models::ContentItem::OutputText { text } => Some(text),
-                                _ => None,
-                            }) {
-                                this.cumulative.push_str(text);
-                            }
-                        }
+                    if let crate::models::ResponseItem::Message { role, content } = &item
+                        && role == "assistant"
+                        && let Some(text) = content.iter().find_map(|c| match c {
+                            crate::models::ContentItem::OutputText { text } => Some(text),
+                            _ => None,
+                        })
+                    {
+                        this.cumulative.push_str(text);
                     }
 
                     // Swallow partial event; keep polling.

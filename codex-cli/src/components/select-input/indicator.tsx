@@ -6,7 +6,7 @@ export type Props = {
   readonly isSelected?: boolean;
 };
 
-function Indicator({ isSelected = false }: Props): JSX.Element {
+function Indicator({ isSelected = false }: Props): React.JSX.Element {
   return (
     <Box marginRight={1}>
       {isSelected ? (

@@ -330,7 +330,7 @@ export function SinglePassApp({
   config,
   rootPath,
   onExit,
-}: SinglePassAppProps): JSX.Element {
+}: SinglePassAppProps): React.JSX.Element {
   const app = useApp();
   const [state, setState] = useState<
     | "init"
@@ -393,7 +393,7 @@ export function SinglePassApp({
       });
 
       const openai = createOpenAIClient(config);
-      const chatResp = await openai.beta.chat.completions.parse({
+      const chatResp = await openai.chat.completions.parse({
         model: config.model,
         ...(config.flexMode ? { service_tier: "flex" } : {}),
         messages: [
@@ -500,7 +500,7 @@ export function SinglePassApp({
 
   if (quietExit) {
     setTimeout(() => {
-      onExit && onExit();
+      onExit?.();
       app.exit();
     }, 100);
     return <Text>Session complete.</Text>;
@@ -673,5 +673,3 @@ export function SinglePassApp({
 
   return <Text color="gray">…</Text>;
 }
-
-export default {};

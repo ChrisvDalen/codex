@@ -32,7 +32,7 @@ export default function ModelOverlay({
   onSelect,
   onSelectProvider,
   onExit,
-}: Props): JSX.Element {
+}: Props): React.JSX.Element {
   const [items, setItems] = useState<Array<{ label: string; value: string }>>(
     [],
   );

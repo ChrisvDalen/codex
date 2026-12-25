@@ -5,8 +5,11 @@ use std::path::PathBuf;
 use mcp_types::Tool;
 use mcp_types::ToolInputSchema;
 use schemars::JsonSchema;
-use schemars::r#gen::SchemaSettings;
+use schemars::Schema;
+use schemars::generate::SchemaSettings;
+use schemars::transform::RecursiveTransform;
 use serde::Deserialize;
+use serde_json::Value;
 
 use codex_core::protocol::AskForApproval;
 use codex_core::protocol::SandboxPolicy;
@@ -113,12 +116,31 @@ impl From<CodexToolCallSandboxPermission> for codex_core::protocol::SandboxPermi
     }
 }
 
+/// Keeps the generated schema compact: `Option<T>` is described as `T` (it is
+/// already absent from `required`), and hard-wrapped doc comments become a
+/// single line.
+fn simplify_schema(schema: &mut Schema) {
+    if let Some(Value::Array(types)) = schema.get_mut("type") {
+        types.retain(|t| t != "null");
+        if let [single] = types.as_slice() {
+            let single = single.clone();
+            schema.insert("type".to_string(), single);
+        }
+    }
+    if let Some(Value::Array(values)) = schema.get_mut("enum") {
+        values.retain(|v| !v.is_null());
+    }
+    if let Some(Value::String(description)) = schema.get_mut("description") {
+        *description = description.replace('\n', " ");
+    }
+}
+
 pub(crate) fn create_tool_for_codex_tool_call_param() -> Tool {
     let schema = SchemaSettings::draft2019_09()
         .with(|s| {
             s.inline_subschemas = true;
-            s.option_add_null_type = false
         })
+        .with_transform(RecursiveTransform(simplify_schema))
         .into_generator()
         .into_root_schema_for::<CodexToolCallParam>();
 

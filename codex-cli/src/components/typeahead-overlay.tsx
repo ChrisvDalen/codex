@@ -28,7 +28,7 @@ export default function TypeaheadOverlay({
   limit = 10,
   onSelect,
   onExit,
-}: Props): JSX.Element {
+}: Props): React.JSX.Element {
   const [value, setValue] = useState("");
   const [items, setItems] = useState<Array<TypeaheadItem>>(initialItems);
 

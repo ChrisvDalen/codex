@@ -10,7 +10,7 @@ export function ApiKeyPrompt({
   onDone,
 }: {
   onDone: (choice: Choice) => void;
-}): JSX.Element {
+}): React.JSX.Element {
   const [step, setStep] = useState<"select" | "paste">("select");
   const [apiKey, setApiKey] = useState("");
 
@@ -62,7 +62,7 @@ export function ApiKeyPrompt({
   );
 }
 
-export function WaitingForAuth(): JSX.Element {
+export function WaitingForAuth(): React.JSX.Element {
   return (
     <Box flexDirection="row" marginTop={1}>
       <Spinner type="ball" />

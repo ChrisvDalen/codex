@@ -291,15 +291,13 @@ async function handleCallback(
   expectedState: string,
 ): Promise<{ access_token: string; success_url: string }> {
   const state = (req.query as Record<string, string>)["state"] as
-    | string
-    | undefined;
+    string | undefined;
   if (!state || state !== expectedState) {
     throw new Error("Invalid state parameter");
   }
 
   const code = (req.query as Record<string, string>)["code"] as
-    | string
-    | undefined;
+    string | undefined;
   if (!code) {
     throw new Error("Missing authorization code");
   }

@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
+import type { Mock } from "vitest";
 
 // ---------------------------------------------------------------------------
 // Mock helpers
@@ -6,7 +7,7 @@ import { describe, it, expect, vi } from "vitest";
 
 // Keep reference so test cases can programmatically change behaviour of the
 // fake OpenAI client.
-const openAiState: { createSpy?: ReturnType<typeof vi.fn> } = {};
+const openAiState: { createSpy?: Mock<(...args: Array<any>) => any> } = {};
 
 /**
  * Mock the "openai" package so we can simulate rate‑limit errors without

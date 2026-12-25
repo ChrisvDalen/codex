@@ -23,7 +23,7 @@ import { dirname, join, extname, resolve as resolvePath } from "path";
 // ---------------------------------------------------------------------------
 
 // Load a user‑level dotenv file **after** process.env and any project‑local
-// .env file (loaded via "dotenv/config" in cli.tsx) are in place.  We rely on
+// .env file (loaded via "./load-dotenv" in cli.tsx) are in place.  We rely on
 // dotenv's default behaviour of *not* overriding existing variables so that
 // the precedence order becomes:
 //   1. Explicit environment variables
@@ -40,7 +40,7 @@ const isVitest =
   typeof (globalThis as { vitest?: unknown }).vitest !== "undefined";
 
 if (!isVitest) {
-  loadDotenv({ path: USER_WIDE_CONFIG_PATH });
+  loadDotenv({ path: USER_WIDE_CONFIG_PATH, quiet: true });
 }
 
 export const DEFAULT_AGENTIC_MODEL = "codex-mini-latest";
@@ -252,7 +252,7 @@ export function discoverProjectDocPath(startDir: string): string | null {
 
   // 2) Fallback: walk up to the Git root and look there.
   let dir = cwd;
-  // eslint-disable-next-line no-constant-condition
+
   while (true) {
     const gitPath = join(dir, ".git");
     if (existsSync(gitPath)) {

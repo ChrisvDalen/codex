@@ -6,7 +6,7 @@ export type Props = {
   readonly label: string;
 };
 
-function Item({ isSelected = false, label }: Props): JSX.Element {
+function Item({ isSelected = false, label }: Props): React.JSX.Element {
   return <Text color={isSelected ? "blue" : undefined}>{label}</Text>;
 }
 

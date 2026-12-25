@@ -3,8 +3,15 @@ packages:
   - docs
   - packages/*
 
-ignoredBuiltDependencies:
-  - esbuild
+# pnpm 11+ reads these settings from here instead of .npmrc / package.json.
+shamefullyHoist: true
+strictPeerDependencies: false
+nodeLinker: hoisted
+preferWorkspacePackages: true
 
-patchedDependencies:
-  marked-terminal@7.3.0: patches/marked-terminal@7.3.0.patch
+overrides:
+  punycode: ^2.3.1
+  semver: ^7.8.6
+
+allowBuilds:
+  esbuild: false

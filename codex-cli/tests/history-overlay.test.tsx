@@ -18,6 +18,7 @@ import type {
   ResponseInputMessageItem,
   ResponseFunctionToolCallItem,
 } from "openai/resources/responses/responses.mjs";
+import { settle } from "./ui-test-helpers.js";
 import HistoryOverlay from "../src/components/history-overlay";
 
 // ---------------------------------------------------------------------------
@@ -40,6 +41,12 @@ vi.mock("ink", async () => {
 // ---------------------------------------------------------------------------
 // Test Helpers
 // ---------------------------------------------------------------------------
+
+/** Send a key to the overlay and wait for the resulting (async) re-render. */
+async function press(input: string, key: any): Promise<void> {
+  keyboardHandler?.(input, key);
+  await settle();
+}
 
 function createUserMessage(content: string): ResponseInputMessageItem {
   return {
@@ -101,7 +108,7 @@ describe("HistoryOverlay", () => {
       expect(frame).toContain("read_file test.txt");
     });
 
-    it("displays patch operations", () => {
+    it("displays patch operations", async () => {
       const items = [
         createFunctionCall("shell", {
           cmd: [
@@ -120,7 +127,7 @@ describe("HistoryOverlay", () => {
       expect(frame).toContain("src/file1.txt");
 
       // Verify file is extracted in file mode
-      keyboardHandler?.("f", {});
+      await press("f", {});
       frame = lastFrame();
       expect(frame).toContain("src/file1.txt");
     });
@@ -176,7 +183,7 @@ describe("HistoryOverlay", () => {
   });
 
   describe("file mode", () => {
-    it("displays files from shell commands", () => {
+    it("displays files from shell commands", async () => {
       const items = [
         createFunctionCall("shell", { cmd: ["cat", "/path/to/file"] }),
       ];
@@ -185,13 +192,13 @@ describe("HistoryOverlay", () => {
       );
 
       // Switch to file mode
-      keyboardHandler?.("f", {});
+      await press("f", {});
       const frame = lastFrame();
       expect(frame).toContain("Files touched");
       expect(frame).toContain("/path/to/file");
     });
 
-    it("displays files from read operations", () => {
+    it("displays files from read operations", async () => {
       const items = [
         createFunctionCall("read_file", { path: "/path/to/file" }),
       ];
@@ -200,13 +207,13 @@ describe("HistoryOverlay", () => {
       );
 
       // Switch to file mode
-      keyboardHandler?.("f", {});
+      await press("f", {});
       const frame = lastFrame();
       expect(frame).toContain("Files touched");
       expect(frame).toContain("/path/to/file");
     });
 
-    it("displays files from patches", () => {
+    it("displays files from patches", async () => {
       const items = [
         createFunctionCall("shell", {
           cmd: [
@@ -220,7 +227,7 @@ describe("HistoryOverlay", () => {
       );
 
       // Switch to file mode
-      keyboardHandler?.("f", {});
+      await press("f", {});
       const frame = lastFrame();
       expect(frame).toContain("Files touched");
       expect(frame).toContain("src/file1.txt");
@@ -228,7 +235,7 @@ describe("HistoryOverlay", () => {
   });
 
   describe("keyboard interaction", () => {
-    it("handles mode switching with 'c' and 'f' keys", () => {
+    it("handles mode switching with 'c' and 'f' keys", async () => {
       const items = [
         createUserMessage("hello"),
         createFunctionCall("shell", { cmd: ["cat", "src/test.txt"] }),
@@ -244,13 +251,13 @@ describe("HistoryOverlay", () => {
       expect(frame).toContain("cat src/test.txt");
 
       // Switch to files mode
-      keyboardHandler?.("f", {});
+      await press("f", {});
       frame = lastFrame();
       expect(frame).toContain("Files touched");
       expect(frame).toContain("src/test.txt");
 
       // Switch back to commands mode
-      keyboardHandler?.("c", {});
+      await press("c", {});
       frame = lastFrame();
       expect(frame).toContain("Commands run");
       expect(frame).toContain("hello");
@@ -265,7 +272,7 @@ describe("HistoryOverlay", () => {
       expect(onExit).toHaveBeenCalled();
     });
 
-    it("handles arrow keys for navigation", () => {
+    it("handles arrow keys for navigation", async () => {
       const items = [createUserMessage("first"), createUserMessage("second")];
       const { lastFrame } = render(
         <HistoryOverlay items={items} onExit={vi.fn()} />,
@@ -277,19 +284,19 @@ describe("HistoryOverlay", () => {
       expect(frame).not.toContain("› > second");
 
       // Move down - second item should be selected
-      keyboardHandler?.("", { downArrow: true });
+      await press("", { downArrow: true });
       frame = lastFrame();
       expect(frame).toContain("› > second");
       expect(frame).not.toContain("› > first");
 
       // Move up - first item should be selected again
-      keyboardHandler?.("", { upArrow: true });
+      await press("", { upArrow: true });
       frame = lastFrame();
       expect(frame).toContain("› > first");
       expect(frame).not.toContain("› > second");
     });
 
-    it("handles page up/down navigation", () => {
+    it("handles page up/down navigation", async () => {
       const items = Array.from({ length: 12 }, (_, i) =>
         createUserMessage(`message ${i + 1}`),
       );
@@ -304,13 +311,13 @@ describe("HistoryOverlay", () => {
       expect(frame).toMatch(/│ {3}> message 11\s+│/); // message 11 should be visible but not selected
 
       // Page down moves by 10 - message 11 should be selected
-      keyboardHandler?.("", { pageDown: true });
+      await press("", { pageDown: true });
       frame = lastFrame();
       expect(frame).toMatch(/│ {3}> message 1\s+│/); // message 1 should be visible but not selected
       expect(frame).toMatch(/│ › > message 11\s+│/); // message 11 should be selected
     });
 
-    it("handles vim-style navigation", () => {
+    it("handles vim-style navigation", async () => {
       const items = [
         createUserMessage("first"),
         createUserMessage("second"),
@@ -326,12 +333,12 @@ describe("HistoryOverlay", () => {
       expect(frame).not.toContain("› > third"); // Make sure third is not selected initially
 
       // Test G to jump to end - third should be selected
-      keyboardHandler?.("G", {});
+      await press("G", {});
       frame = lastFrame();
       expect(frame).toContain("› > third");
 
       // Test g to jump to beginning - first should be selected again
-      keyboardHandler?.("g", {});
+      await press("g", {});
       frame = lastFrame();
       expect(frame).toContain("› > first");
     });

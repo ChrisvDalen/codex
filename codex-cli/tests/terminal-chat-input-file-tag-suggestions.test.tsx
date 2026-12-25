@@ -28,9 +28,6 @@ async function typeFileTag(
   // Type @ character
   stdin.write("@");
   await flush();
-
-  stdin.write("\t");
-  await flush();
 }
 
 // Mock the file system suggestions utility

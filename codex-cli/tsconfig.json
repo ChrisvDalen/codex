@@ -10,7 +10,7 @@
       "ES2022" // Node.js 18
     ],
     "types": ["node"],
-    "baseUrl": "./",
+    "paths": { "src/*": ["./src/*"] },
     "resolveJsonModule": true, // ESM doesn't yet support JSON modules.
     "jsx": "react",
     "declaration": true,

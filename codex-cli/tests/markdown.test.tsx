@@ -6,6 +6,13 @@ import React from "react";
 import { describe, afterEach, beforeEach, it, expect, vi } from "vitest";
 import chalk from "chalk";
 
+vi.mock("supports-hyperlinks", () => ({
+  default: {},
+  supportsHyperlink: () => true,
+  stdout: true,
+  stderr: true,
+}));
+
 const BOLD = "\x1B[1m";
 const BOLD_OFF = "\x1B[22m";
 const ITALIC = "\x1B[3m";
@@ -35,17 +42,13 @@ describe("ensure <Markdown> produces content with correct ANSI escape codes", ()
   beforeEach(() => {
     chalkOriginalLevel = chalk.level;
     chalk.level = 3;
-
-    vi.mock("supports-hyperlinks", () => ({
-      default: {},
-      supportsHyperlink: () => true,
-      stdout: true,
-      stderr: true,
-    }));
+    // marked-terminal 8 colorizes through Node's `util.styleText`, not chalk.
+    vi.stubEnv("FORCE_COLOR", "3");
   });
 
   afterEach(() => {
     vi.resetAllMocks();
+    vi.unstubAllEnvs();
     chalk.level = chalkOriginalLevel;
   });
 
@@ -70,8 +73,6 @@ describe("ensure <Markdown> produces content with correct ANSI escape codes", ()
   });
 
   it("ensure simple nested list works as expected", () => {
-    // Empirically, if there is no text at all before the first list item,
-    // it gets indented.
     const nestedList = `\
 Paragraph before bulleted list.
 
@@ -89,15 +90,15 @@ Paragraph before bulleted list.
     const expectedNestedList = `\
 Paragraph before bulleted list.
 
-${i4}* item 1
-${i4}${i4}* subitem 1
-${i4}${i4}* subitem 2
-${i4}* item 2`;
+* item 1
+${i4}* subitem 1
+${i4}* subitem 2
+* item 2`;
     expect(outputWithAnsi).toBe(expectedNestedList);
   });
 
-  // We had to patch in https://github.com/mikaelbr/marked-terminal/pull/367 to
-  // make this work.
+  // marked-terminal@7.3.0 had to be patched for this
+  // (https://github.com/mikaelbr/marked-terminal/pull/367); 8.x works as is.
   it("ensure sequential subitems with styling to do not get extra newlines", () => {
     // This is a real-world example that exhibits many of the Markdown features
     // we care about. Though the original issue fix this was intended to verify
@@ -136,13 +137,12 @@ orchestration is:
 
 ${GREEN}${BOLD}### ${YELLOW}src/cli.tsx${COLOR_OFF}${BOLD_OFF}
 
-    * Uses ${BOLD}meow${BOLD_OFF} for flags/subcommands and prints the built-in help/usage:
-      ${BLUE}src/cli.tsx:49 (${LINK_ON}vscode://file/home/user/codex/src/cli.tsx:49${LINK_OFF})${COLOR_OFF} ${BLUE}src/cli.tsx:55 ${COLOR_OFF}
+* Uses ${BOLD}meow${BOLD_OFF} for flags/subcommands and prints the built-in help/usage:
+  ${BLUE}src/cli.tsx:49 (${LINK_ON}vscode://file/home/user/codex/src/cli.tsx:49${LINK_OFF})${COLOR_OFF} ${BLUE}src/cli.tsx:55 ${COLOR_OFF}
 ${BLUE}(${LINK_ON}vscode://file/home/user/codex/src/cli.tsx:55${LINK_OFF})${COLOR_OFF}
-    * Handles special subcommands (e.g. ${YELLOW}codex completion …${COLOR_OFF}), ${YELLOW}--config${COLOR_OFF}, API-key validation, then
-either:
-        * Spawns the ${BOLD}AgentLoop${BOLD_OFF} for the normal multi-step prompting/edits flow, or
-        * Runs ${BOLD}single-pass${BOLD_OFF} mode if ${YELLOW}--full-context${COLOR_OFF} is set.`;
+* Handles special subcommands (e.g. ${YELLOW}codex completion …${COLOR_OFF}), ${YELLOW}--config${COLOR_OFF}, API-key validation, then either:
+    * Spawns the ${BOLD}AgentLoop${BOLD_OFF} for the normal multi-step prompting/edits flow, or
+    * Runs ${BOLD}single-pass${BOLD_OFF} mode if ${YELLOW}--full-context${COLOR_OFF} is set.`;
 
     expect(toDiffableString(outputWithAnsi)).toBe(
       toDiffableString(expectedNestedList),

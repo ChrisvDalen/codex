@@ -420,10 +420,7 @@ impl Config {
     }
 
     fn load_instructions(codex_dir: Option<&Path>) -> Option<String> {
-        let mut p = match codex_dir {
-            Some(p) => p.to_path_buf(),
-            None => return None,
-        };
+        let mut p = codex_dir?.to_path_buf();
 
         p.push("instructions.md");
         std::fs::read_to_string(&p).ok().and_then(|s| {
@@ -452,10 +449,10 @@ fn default_model() -> String {
 fn find_codex_home() -> std::io::Result<PathBuf> {
     // Honor the `CODEX_HOME` environment variable when it is set to allow users
     // (and tests) to override the default location.
-    if let Ok(val) = std::env::var("CODEX_HOME") {
-        if !val.is_empty() {
-            return PathBuf::from(val).canonicalize();
-        }
+    if let Ok(val) = std::env::var("CODEX_HOME")
+        && !val.is_empty()
+    {
+        return PathBuf::from(val).canonicalize();
     }
 
     let mut p = home_dir().ok_or_else(|| {
@@ -495,9 +492,9 @@ pub fn parse_sandbox_permission_with_base_path(
             let absolute_path = if file.is_relative() {
                 file.absolutize_from(base_path)
             } else {
-                file.absolutize()
+                file.absolutize()?
             }
-            .map(|path| path.into_owned())?;
+            .into_owned();
             Ok(DiskWriteFolder {
                 folder: absolute_path,
             })

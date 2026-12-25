@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
+import type { Mock } from "vitest";
 
 // Utility: fake OpenAI SDK that can be instructed to fail with 5xx a set
 // number of times before succeeding.
@@ -14,7 +15,7 @@ function createStream(events: Array<any>) {
   })();
 }
 
-const openAiState: { createSpy?: ReturnType<typeof vi.fn> } = {};
+const openAiState: { createSpy?: Mock<(...args: Array<any>) => any> } = {};
 
 vi.mock("openai", () => {
   class FakeOpenAI {

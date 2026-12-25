@@ -2,6 +2,7 @@ import type { ReviewDecision } from "./review.js";
 import type { ApplyPatchCommand, ApprovalPolicy } from "../../approvals.js";
 import type { AppConfig } from "../config.js";
 import type { ResponseEvent } from "../responses.js";
+import type { ClientOptions } from "openai";
 import type {
   ResponseFunctionToolCall,
   ResponseInputItem,
@@ -31,11 +32,11 @@ import {
 } from "../session.js";
 import { applyPatchToolInstructions } from "./apply-patch.js";
 import { handleExecCommand } from "./handle-exec-command.js";
-import { HttpsProxyAgent } from "https-proxy-agent";
 import { spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import OpenAI, { APIConnectionTimeoutError, AzureOpenAI } from "openai";
 import os from "os";
+import { ProxyAgent, fetch as undiciFetch } from "undici";
 
 // Wait time before retrying after rate limit errors (ms).
 const RATE_LIMIT_RETRY_WAIT_MS = parseInt(
@@ -43,8 +44,22 @@ const RATE_LIMIT_RETRY_WAIT_MS = parseInt(
   10,
 );
 
-// See https://github.com/openai/openai-node/tree/v4?tab=readme-ov-file#configuring-an-https-agent-eg-for-proxies
+// See https://github.com/openai/openai-node#configuring-proxies
 const PROXY_URL = process.env["HTTPS_PROXY"];
+
+// Undici's own `fetch` is used together with its `ProxyAgent` because the
+// `fetch` built into Node may bundle an incompatible undici version.
+function getProxyOptions(): Pick<ClientOptions, "fetch" | "fetchOptions"> {
+  if (!PROXY_URL) {
+    return {};
+  }
+  return {
+    fetch: undiciFetch as unknown as ClientOptions["fetch"],
+    fetchOptions: {
+      dispatcher: new ProxyAgent(PROXY_URL),
+    } as ClientOptions["fetchOptions"],
+  };
+}
 
 export type CommandConfirmation = {
   review: ReviewDecision;
@@ -109,7 +124,6 @@ const shellFunctionTool: FunctionTool = {
 };
 
 const localShellTool: Tool = {
-  //@ts-expect-error - waiting on sdk
   type: "local_shell",
 };
 
@@ -327,7 +341,7 @@ export class AgentLoop {
           : {}),
         ...(OPENAI_PROJECT ? { "OpenAI-Project": OPENAI_PROJECT } : {}),
       },
-      httpAgent: PROXY_URL ? new HttpsProxyAgent(PROXY_URL) : undefined,
+      ...getProxyOptions(),
       ...(timeoutMs !== undefined ? { timeout: timeoutMs } : {}),
     });
 
@@ -345,7 +359,7 @@ export class AgentLoop {
             : {}),
           ...(OPENAI_PROJECT ? { "OpenAI-Project": OPENAI_PROJECT } : {}),
         },
-        httpAgent: PROXY_URL ? new HttpsProxyAgent(PROXY_URL) : undefined,
+        ...getProxyOptions(),
         ...(timeoutMs !== undefined ? { timeout: timeoutMs } : {}),
       });
     }
@@ -725,7 +739,6 @@ export class AgentLoop {
                 if (
                   (item as ResponseInputItem).type === "function_call" ||
                   (item as ResponseInputItem).type === "reasoning" ||
-                  //@ts-expect-error - waiting on sdk
                   (item as ResponseInputItem).type === "local_shell_call" ||
                   ((item as ResponseInputItem).type === "message" &&
                     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -843,8 +856,7 @@ export class AgentLoop {
             // export is absent ensures the check never throws.
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const ApiConnErrCtor = (OpenAI as any).APIConnectionError as  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-              | (new (...args: any) => Error)
-              | undefined;
+              (new (...args: any) => Error) | undefined;
             const isConnectionError = ApiConnErrCtor
               ? error instanceof ApiConnErrCtor
               : false;
@@ -1029,7 +1041,6 @@ export class AgentLoop {
         const MAX_STREAM_RETRIES = 5;
         let streamRetryAttempt = 0;
 
-        // eslint-disable-next-line no-constant-condition
         while (true) {
           try {
             let newTurnInput: Array<ResponseInputItem> = [];
@@ -1079,7 +1090,7 @@ export class AgentLoop {
                 ) {
                   // TODO: remove this once we can depend on streaming events
                   newTurnInput = await this.processEventsWithoutStreaming(
-                    event.response.output,
+                    event.response.output as Array<ResponseInputItem>,
                     stageItem,
                   );
 
@@ -1097,7 +1108,9 @@ export class AgentLoop {
                     //    transcript (minus non‑message items the model does
                     //    not need to see again).
                     const cleaned = filterToApiMessages(
-                      event.response.output.map(stripInternalFields),
+                      (event.response.output as Array<ResponseInputItem>).map(
+                        stripInternalFields,
+                      ),
                     );
                     this.transcript.push(...cleaned);
 
@@ -1424,8 +1437,7 @@ export class AgentLoop {
         // Direct instance check for connection errors thrown by the OpenAI SDK.
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const ApiConnErrCtor = (OpenAI as any).APIConnectionError as  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          | (new (...args: any) => Error)
-          | undefined;
+          (new (...args: any) => Error) | undefined;
         if (ApiConnErrCtor && e instanceof ApiConnErrCtor) {
           return true;
         }
@@ -1578,13 +1590,10 @@ export class AgentLoop {
         // eslint-disable-next-line no-await-in-loop
         const result = await this.handleFunctionCall(item);
         turnInput.push(...result);
-        //@ts-expect-error - waiting on sdk
       } else if (item.type === "local_shell_call") {
-        //@ts-expect-error - waiting on sdk
         if (alreadyProcessedResponses.has(item.id)) {
           continue;
         }
-        //@ts-expect-error - waiting on sdk
         alreadyProcessedResponses.add(item.id);
         // eslint-disable-next-line no-await-in-loop
         const result = await this.handleLocalShellCall(item);

@@ -11,7 +11,7 @@ export default function HelpOverlay({
   onExit,
 }: {
   onExit: () => void;
-}): JSX.Element {
+}): React.JSX.Element {
   useInput((input, key) => {
     if (key.escape || input === "q") {
       onExit();

@@ -256,7 +256,7 @@ function TextInput({
 
       // TODO: continue improving the cursor management to feel native
       if (key.return) {
-        if (key.meta) {
+        if (key.meta || (key.shift && !key.ctrl)) {
           // This does not work yet. We would like to have this behavior:
           //     Mac terminal: Settings → Profiles → Keyboard → Use Option as Meta key
           //     iTerm2: Open Settings → Profiles → Keys → General → Set Left/Right Option as Esc+

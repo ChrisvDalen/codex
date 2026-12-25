@@ -18,9 +18,7 @@ export type ApplyPatchUpdateFileOp = {
 };
 
 export type ApplyPatchOp =
-  | ApplyPatchCreateFileOp
-  | ApplyPatchDeleteFileOp
-  | ApplyPatchUpdateFileOp;
+  ApplyPatchCreateFileOp | ApplyPatchDeleteFileOp | ApplyPatchUpdateFileOp;
 
 const PATCH_PREFIX = "*** Begin Patch\n";
 const PATCH_SUFFIX = "\n*** End Patch";

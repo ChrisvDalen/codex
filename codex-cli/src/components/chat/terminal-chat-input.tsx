@@ -269,7 +269,7 @@ export default function TerminalChatInput({
             );
             return;
           }
-          if (_key.return) {
+          if (_key.return && !_key.shift) {
             // Execute the currently selected slash command
             const selIdx = selectedSlashSuggestion;
             const cmdObj = matches[selIdx];
@@ -413,7 +413,8 @@ export default function TerminalChatInput({
         if (!_key.return) {
           // Pressing tab should trigger the file system suggestions
           const shouldUpdateSelection = _key.tab;
-          const targetInput = _key.delete ? input.slice(0, -1) : input + _input;
+          const targetInput =
+            _key.delete || _key.backspace ? input.slice(0, -1) : input + _input;
           updateFsSuggestions(targetInput, shouldUpdateSelection);
         }
       }
@@ -444,7 +445,7 @@ export default function TerminalChatInput({
           setSelectedSuggestion(
             (s) => (s + (_key.shift ? -1 : 1)) % (suggestions.length + 1),
           );
-        } else if (selectedSuggestion && _key.return) {
+        } else if (selectedSuggestion && _key.return && !_key.shift) {
           const suggestion = suggestions[selectedSuggestion - 1] || "";
           setInput("");
           setSelectedSuggestion(0);
@@ -594,9 +595,8 @@ export default function TerminalChatInput({
         try {
           const os = await import("node:os");
           const { CLI_VERSION } = await import("../../version.js");
-          const { buildBugReportUrl } = await import(
-            "../../utils/bug-report.js"
-          );
+          const { buildBugReportUrl } =
+            await import("../../utils/bug-report.js");
 
           const url = buildBugReportUrl({
             items: items ?? [],

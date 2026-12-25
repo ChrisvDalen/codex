@@ -10,7 +10,10 @@ type Props = {
 
 type Mode = "commands" | "files";
 
-export default function HistoryOverlay({ items, onExit }: Props): JSX.Element {
+export default function HistoryOverlay({
+  items,
+  onExit,
+}: Props): React.JSX.Element {
   const [mode, setMode] = useState<Mode>("commands");
   const [cursor, setCursor] = useState(0);
 

@@ -20,9 +20,8 @@ afterEach(() => {
 
 describe("config.setApiKey", () => {
   it("overrides the exported OPENAI_API_KEY at runtime", async () => {
-    const { setApiKey, OPENAI_API_KEY } = await import(
-      "../src/utils/config.js"
-    );
+    const { setApiKey, OPENAI_API_KEY } =
+      await import("../src/utils/config.js");
 
     expect(OPENAI_API_KEY).toBe("");
 

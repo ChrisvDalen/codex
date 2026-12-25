@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import "dotenv/config";
+import "./utils/load-dotenv";
 
 // Exit early if on an older version of Node.js (< 22)
 const major = process.versions.node.split(".").map(Number)[0]!;

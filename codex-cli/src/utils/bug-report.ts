@@ -33,12 +33,11 @@ export function buildBugReportUrl({
   params.set("platform", platform);
 
   const bullets: Array<string> = [];
-  for (let i = 0; i < items.length; ) {
+  for (let i = 0; i < items.length;) {
     const entry = items[i];
     if (entry?.type === "message" && entry.role === "user") {
       const contentArray = entry.content as
-        | Array<{ text?: string }>
-        | undefined;
+        Array<{ text?: string }> | undefined;
       const messageText = contentArray
         ?.map((c) => c.text ?? "")
         .join(" ")

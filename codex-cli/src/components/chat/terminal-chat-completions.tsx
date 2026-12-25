@@ -22,7 +22,7 @@ function TerminalChatCompletions({
   completions,
   selectedCompletion,
   displayLimit,
-}: TextCompletionProps): JSX.Element {
+}: TextCompletionProps): React.JSX.Element {
   const visibleItems = useMemo(() => {
     // Try to keep selection centered in view
     let startIndex = Math.max(

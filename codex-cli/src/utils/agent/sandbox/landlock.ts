@@ -61,7 +61,7 @@ async function detectSandboxExecutable(): Promise<string> {
   let dir: string = path.dirname(__filename);
 
   // Ascend until package.json is found or we reach the filesystem root.
-  // eslint-disable-next-line no-constant-condition
+
   while (true) {
     try {
       // eslint-disable-next-line no-await-in-loop

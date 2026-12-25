@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
+import type { Mock } from "vitest";
 import type { OpenAI } from "openai";
 import type {
   ResponseCreateInput,
@@ -38,8 +39,8 @@ type ResponseCompletedEvent = Extract<
 
 // Mock state to control the OpenAI client behavior
 const openAiState: {
-  createSpy?: ReturnType<typeof vi.fn>;
-  createStreamSpy?: ReturnType<typeof vi.fn>;
+  createSpy?: Mock<(...args: Array<any>) => any>;
+  createStreamSpy?: Mock<(...args: Array<any>) => any>;
 } = {};
 
 // Mock the OpenAI client

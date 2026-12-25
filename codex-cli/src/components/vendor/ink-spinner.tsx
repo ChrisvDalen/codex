@@ -22,7 +22,7 @@ export default function Spinner({
   type = "dots",
 }: {
   type?: string;
-}): JSX.Element {
+}): React.JSX.Element {
   const frames = spinnerTypes[type || "dots"] || [];
   const interval = 80;
   const [frame, setFrame] = useState(0);

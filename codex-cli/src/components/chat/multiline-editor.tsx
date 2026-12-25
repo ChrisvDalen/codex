@@ -162,20 +162,23 @@ export interface MultilineTextEditorHandle {
   moveCursorToEnd(): void;
 }
 
-const MultilineTextEditorInner = (
-  {
-    initialText = "",
-    // Width can be provided by the caller.  When omitted we fall back to the
-    // current terminal size (minus some padding handled by `useTerminalSize`).
-    width,
-    height = 10,
-    onSubmit,
-    focus = true,
-    onChange,
-    initialCursorOffset,
-  }: MultilineTextEditorProps,
-  ref: React.Ref<MultilineTextEditorHandle | null>,
-): React.ReactElement => {
+// `ref` is a regular prop rather than going through `React.forwardRef`: the
+// react-reconciler bundled with Ink 7 never refreshes effect events inside
+// `forwardRef` components, so `useInput` would keep calling a stale `onSubmit`.
+const MultilineTextEditor = ({
+  initialText = "",
+  // Width can be provided by the caller.  When omitted we fall back to the
+  // current terminal size (minus some padding handled by `useTerminalSize`).
+  width,
+  height = 10,
+  onSubmit,
+  focus = true,
+  onChange,
+  initialCursorOffset,
+  ref,
+}: MultilineTextEditorProps & {
+  ref?: React.Ref<MultilineTextEditorHandle | null>;
+}): React.ReactElement => {
   // ---------------------------------------------------------------------------
   // Editor State
   // ---------------------------------------------------------------------------
@@ -209,6 +212,19 @@ const MultilineTextEditorInner = (
       ) {
         // eslint-disable-next-line no-console
         console.log("[MultilineTextEditor] event", { input, key });
+      }
+
+      // 0) Newer Ink versions decode the CSI-u form of <Enter> themselves and
+      //    report it as `key.return`. `eventType` is only set for such keys, so
+      //    a plain "\r" is still handled further below.
+      if (key.return && key.eventType !== undefined) {
+        if (!key.ctrl && (key.shift || key.meta)) {
+          buffer.current.newline();
+          setVersion((v) => v + 1);
+        } else if (onSubmit) {
+          onSubmit(buffer.current.getText());
+        }
+        return;
       }
 
       // 1a) CSI-u / modifyOtherKeys *mode 2* (Ink strips initial ESC, so we
@@ -288,7 +304,7 @@ const MultilineTextEditorInner = (
 
       const modified = buffer.current.handleInput(
         input,
-        key as Record<string, boolean>,
+        key as unknown as Record<string, boolean>,
         { height, width: effectiveWidth },
       );
       if (modified) {
@@ -388,5 +404,4 @@ const MultilineTextEditorInner = (
   );
 };
 
-const MultilineTextEditor = React.forwardRef(MultilineTextEditorInner);
 export default MultilineTextEditor;

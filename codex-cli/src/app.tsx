@@ -9,7 +9,7 @@ import { checkInGit } from "./utils/check-in-git";
 import { onExit } from "./utils/terminal";
 import { CLI_VERSION } from "./version";
 import { ConfirmInput } from "@inkjs/ui";
-import { Box, Text, useApp, useStdin } from "ink";
+import { Box, Text, useApp } from "ink";
 import React, { useMemo, useState } from "react";
 
 export type AppRollout = {
@@ -35,15 +35,13 @@ export default function App({
   approvalPolicy,
   additionalWritableRoots,
   fullStdout,
-}: Props): JSX.Element {
+}: Props): React.JSX.Element {
   const app = useApp();
   const [accepted, setAccepted] = useState(() => false);
   const [cwd, inGitRepo] = useMemo(
     () => [process.cwd(), checkInGit(process.cwd())],
     [],
   );
-  const { internal_eventEmitter } = useStdin();
-  internal_eventEmitter.setMaxListeners(20);
 
   if (rollout) {
     return (

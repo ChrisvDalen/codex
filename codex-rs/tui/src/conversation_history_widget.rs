@@ -270,26 +270,25 @@ impl ConversationHistoryWidget {
                 start,
                 ..
             } = cell
+                && &call_id == history_id
             {
-                if &call_id == history_id {
-                    *cell = HistoryCell::new_completed_exec_command(
-                        command.clone(),
-                        CommandOutput {
-                            exit_code,
-                            stdout,
-                            stderr,
-                            duration: start.elapsed(),
-                        },
-                    );
+                *cell = HistoryCell::new_completed_exec_command(
+                    command.clone(),
+                    CommandOutput {
+                        exit_code,
+                        stdout,
+                        stderr,
+                        duration: start.elapsed(),
+                    },
+                );
 
-                    // Update cached line count.
-                    if width > 0 {
-                        entry
-                            .line_count
-                            .set(wrapped_line_count_for_cell(cell, width));
-                    }
-                    break;
+                // Update cached line count.
+                if width > 0 {
+                    entry
+                        .line_count
+                        .set(wrapped_line_count_for_cell(cell, width));
                 }
+                break;
             }
         }
     }
@@ -316,25 +315,24 @@ impl ConversationHistoryWidget {
                 start,
                 ..
             } = &entry.cell
+                && &call_id == history_id
             {
-                if &call_id == history_id {
-                    let completed = HistoryCell::new_completed_mcp_tool_call(
-                        fq_tool_name.clone(),
-                        invocation.clone(),
-                        *start,
-                        success,
-                        result_val,
-                    );
-                    entry.cell = completed;
+                let completed = HistoryCell::new_completed_mcp_tool_call(
+                    fq_tool_name.clone(),
+                    invocation.clone(),
+                    *start,
+                    success,
+                    result_val,
+                );
+                entry.cell = completed;
 
-                    if width > 0 {
-                        entry
-                            .line_count
-                            .set(wrapped_line_count_for_cell(&entry.cell, width));
-                    }
-
-                    break;
+                if width > 0 {
+                    entry
+                        .line_count
+                        .set(wrapped_line_count_for_cell(&entry.cell, width));
                 }
+
+                break;
             }
         }
     }

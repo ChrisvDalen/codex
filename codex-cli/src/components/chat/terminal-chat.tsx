@@ -43,13 +43,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { inspect } from "util";
 
 export type OverlayModeType =
-  | "none"
-  | "history"
-  | "sessions"
-  | "model"
-  | "approval"
-  | "help"
-  | "diff";
+  "none" | "history" | "sessions" | "model" | "approval" | "help" | "diff";
 
 type Props = {
   config: AppConfig;
@@ -213,7 +207,7 @@ export default function TerminalChat({
 
   // Keep a single AgentLoop instance alive across renders;
   // recreate only when model/instructions/approvalPolicy change.
-  const agentRef = React.useRef<AgentLoop>();
+  const agentRef = React.useRef<AgentLoop | undefined>(undefined);
   const [, forceUpdate] = React.useReducer((c) => c + 1, 0); // trigger re‑render
 
   // ────────────────────────────────────────────────────────────────

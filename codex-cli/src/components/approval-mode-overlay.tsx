@@ -20,7 +20,7 @@ export default function ApprovalModeOverlay({
   currentMode,
   onSelect,
   onExit,
-}: Props): JSX.Element {
+}: Props): React.JSX.Element {
   const items = React.useMemo(
     () =>
       Object.values(AutoApprovalMode).map((m) => ({

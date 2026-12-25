@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
+import type { Mock } from "vitest";
 // ---------------------------------------------------------------------------
 //  Utility: fake OpenAI SDK with programmable behaviour per test case.
 // ---------------------------------------------------------------------------
@@ -21,7 +22,7 @@ function createStream(events: Array<any>, opts: { throwAfter?: Error } = {}) {
 
 // Holders so tests can access spies/state injected by the mock.
 const openAiState: {
-  createSpy?: ReturnType<typeof vi.fn>;
+  createSpy?: Mock<(...args: Array<any>) => any>;
 } = {};
 
 vi.mock("openai", () => {
